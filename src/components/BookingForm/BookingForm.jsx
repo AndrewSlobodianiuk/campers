@@ -1,0 +1,99 @@
+import s from "./BookingForm.module.css";
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
+import "react-datepicker/dist/react-datepicker.css";
+import DatePicker from "react-datepicker";
+import { registerLocale } from "react-datepicker";
+import uk from "date-fns/locale/uk";
+import { FaCalendarAlt } from "react-icons/fa";
+
+// Українська локаль
+registerLocale("uk", uk);
+
+const valSchema = Yup.object({
+  name: Yup.string().required("Name is required"),
+  email: Yup.string().email("Invalid email").required("Email is required"),
+  bookingDate: Yup.date().required("Booking date is required"),
+  comment: Yup.string(),
+});
+
+const BookingForm = () => {
+  const initialValues = {
+    name: "",
+    email: "",
+    bookingDate: null, // null для DatePicker
+    comment: "",
+  };
+
+  const handleSubmit = (values, { resetForm }) => {
+    alert("Congragulations, everything is booked!");
+    resetForm();
+  };
+
+  return (
+      <div className={s.booking_form}>
+        <h2 className={s.title}>Book your campervan now</h2>
+        <p>Stay connected! We are always ready to help you</p>
+        <Formik
+            initialValues={initialValues}
+            validationSchema={valSchema}
+            onSubmit={handleSubmit}
+        >
+          {({ values, setFieldValue }) => (
+              <Form className={s.form}>
+                <label className={s.label}>
+                  <Field
+                      type="text"
+                      name="name"
+                      className={s.input}
+                      placeholder="Name*"
+                  />
+                  <ErrorMessage name="name" component="div" className={s.error} />
+
+                  <Field
+                      type="email"
+                      name="email"
+                      className={s.input}
+                      placeholder="Email*"
+                  />
+                  <ErrorMessage name="email" component="div" className={s.error} />
+                  <div className={s.datepicker_wrapper}>
+                    <DatePicker
+                        selected={values.bookingDate}
+                        onChange={(date) => setFieldValue("bookingDate", date)}
+                        dateFormat="dd.MM.yyyy"
+                        placeholderText="Booking date*"
+                        className={s.input}
+                        minDate={new Date()}
+                        locale="uk"
+                    />
+                    <FaCalendarAlt className={s.icon} />
+                  </div>
+                  <ErrorMessage
+                      name="bookingDate"
+                      component="div"
+                      className={s.error}
+                  />
+                  <Field
+                      as="textarea"
+                      name="comment"
+                      placeholder="Comment"
+                      className={s.textarea}
+                  />
+                  <ErrorMessage
+                      name="comment"
+                      component="div"
+                      className={s.error}
+                  />
+                </label>
+                <button type="submit" className={s.button}>
+                  Send
+                </button>
+              </Form>
+          )}
+        </Formik>
+      </div>
+  );
+};
+
+export default BookingForm;
